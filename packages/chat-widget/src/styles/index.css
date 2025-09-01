@@ -1,0 +1,188 @@
+/* Import Chatscope base styles */
+@import "@chatscope/chat-ui-kit-styles/dist/default/styles.min.css";
+
+/* Tailwind base - layer on top for theme overrides */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Chat widget CSS variables */
+:root {
+  --chat-brand: #3b82f6;
+  --chat-accent: #1d4ed8;
+  --chat-radius: 0.5rem;
+  --chat-bg: #ffffff;
+  --chat-fg: #111827;
+}
+
+/* Widget isolation container */
+.chat-widget-container {
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  
+  /* Reset any inherited styles */
+  all: unset;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  
+  /* Apply CSS custom properties */
+  --chat-brand: var(--chat-brand);
+  --chat-accent: var(--chat-accent);
+  --chat-radius: var(--chat-radius);
+  --chat-bg: var(--chat-bg);
+  --chat-fg: var(--chat-fg);
+}
+
+/* Ensure child elements inherit box-sizing */
+.chat-widget-container *,
+.chat-widget-container *::before,
+.chat-widget-container *::after {
+  box-sizing: border-box;
+}
+
+/* Floating chat bubble */
+.chat-bubble {
+  position: fixed;
+  z-index: 9999;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--chat-brand);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.chat-bubble:hover {
+  background: var(--chat-accent);
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.chat-bubble.left {
+  left: 20px;
+  right: unset;
+}
+
+/* Chat window */
+.chat-window {
+  position: fixed;
+  z-index: 9998;
+  bottom: 90px;
+  right: 20px;
+  width: 380px;
+  height: 500px;
+  background: var(--chat-bg);
+  border-radius: var(--chat-radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform-origin: bottom right;
+}
+
+.chat-window.left {
+  left: 20px;
+  right: unset;
+  transform-origin: bottom left;
+}
+
+/* Responsive adjustments */
+@media (max-width: 420px) {
+  .chat-window {
+    width: calc(100vw - 40px);
+    height: calc(100vh - 120px);
+    right: 20px;
+    left: 20px;
+    transform-origin: bottom center;
+  }
+  
+  .chat-window.left {
+    left: 20px;
+    right: 20px;
+  }
+}
+
+/* Override Chatscope styles for better integration */
+.cs-main-container {
+  height: 100%;
+  background: var(--chat-bg);
+}
+
+.cs-conversation-header {
+  background: var(--chat-brand);
+  color: white;
+  border-radius: var(--chat-radius) var(--chat-radius) 0 0;
+}
+
+.cs-message-list {
+  background: var(--chat-bg);
+}
+
+.cs-message-input {
+  background: var(--chat-bg);
+  border-top: 1px solid #e5e7eb;
+}
+
+/* Custom message styling */
+.cs-message--incoming .cs-message__content {
+  background: #f3f4f6;
+  color: var(--chat-fg);
+}
+
+.cs-message--outgoing .cs-message__content {
+  background: var(--chat-brand);
+  color: white;
+}
+
+/* Typing indicator */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.typing-dots {
+  display: flex;
+  gap: 3px;
+}
+
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  background: #9ca3af;
+  border-radius: 50%;
+  animation: typing-bounce 1.4s infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
