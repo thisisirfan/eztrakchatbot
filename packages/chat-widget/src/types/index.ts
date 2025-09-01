@@ -12,6 +12,9 @@ export interface ChatWidgetProps {
   apiBaseUrl: string;
   apiKey?: string;
   position?: 'bottom-right' | 'bottom-left';
+  bottom?: string;
+  right?: string;
+  left?: string;
   primaryColor?: string;
   accentColor?: string;
   backgroundColor?: string;

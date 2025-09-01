@@ -13,6 +13,9 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
   apiBaseUrl,
   apiKey,
   position = 'bottom-right',
+  bottom = '20px',
+  right = '20px',
+  left = '20px',
   primaryColor = '#3b82f6',
   title = 'Support Chat',
   placeholder = 'Type your message...',
@@ -182,10 +185,65 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
           onMessageReceived?.(agentMessage);
           setIsLoading(false);
         }, 1000);
+      } else {
+        // Handle HTTP errors
+        let errorMessage = 'Sorry, something went wrong. Please try again.';
+        
+        if (response.status === 401) {
+          errorMessage = '🔐 Authentication failed. Please check your API key.';
+        } else if (response.status === 403) {
+          errorMessage = '🚫 Access denied. You don\'t have permission to access this service.';
+        } else if (response.status === 404) {
+          errorMessage = '❓ Service not found. Please check the API URL.';
+        } else if (response.status === 429) {
+          errorMessage = '⏳ Too many requests. Please wait a moment and try again.';
+        } else if (response.status >= 500) {
+          errorMessage = '🔧 Server error. Our team has been notified. Please try again later.';
+        } else {
+          // Try to get error message from response
+          try {
+            const errorData = await response.json();
+            errorMessage = errorData.message || errorData.error || `Error ${response.status}: ${response.statusText}`;
+          } catch {
+            errorMessage = `Error ${response.status}: ${response.statusText}`;
+          }
+        }
+        
+        const errorAgentMessage: ChatMessage = {
+          id: Date.now().toString(),
+          content: errorMessage,
+          sender: 'agent',
+          timestamp: new Date(),
+        };
+        
+        setTimeout(() => {
+          setMessages(prev => [...prev, errorAgentMessage]);
+          setIsLoading(false);
+        }, 500);
       }
     } catch (error) {
       console.error('Failed to send message:', error);
-      setIsLoading(false);
+      
+      // Handle network and other errors
+      let networkErrorMessage = '🌐 Connection failed. Please check your internet connection and try again.';
+      
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        networkErrorMessage = '🌐 Unable to connect to the server. Please check the API URL and your internet connection.';
+      } else if (error instanceof Error) {
+        networkErrorMessage = `❌ ${error.message}`;
+      }
+      
+      const networkErrorAgentMessage: ChatMessage = {
+        id: Date.now().toString(),
+        content: networkErrorMessage,
+        sender: 'agent',
+        timestamp: new Date(),
+      };
+      
+      setTimeout(() => {
+        setMessages(prev => [...prev, networkErrorAgentMessage]);
+        setIsLoading(false);
+      }, 500);
     }
   };
 
@@ -199,8 +257,8 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
         onClick={handleToggle}
         style={{
           position: 'fixed',
-          bottom: '20px',
-          [position === 'bottom-left' ? 'left' : 'right']: '20px',
+          bottom: bottom,
+          [position === 'bottom-left' ? 'left' : 'right']: position === 'bottom-left' ? left : right,
           width: '60px',
           height: '60px',
           borderRadius: '50%',
@@ -231,8 +289,8 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({
         <div
           style={{
             position: 'fixed',
-            bottom: '90px',
-            [position === 'bottom-left' ? 'left' : 'right']: '20px',
+            bottom: `calc(${bottom} + 70px)`,
+            [position === 'bottom-left' ? 'left' : 'right']: position === 'bottom-left' ? left : right,
             width: window.innerWidth < 420 ? 'calc(100vw - 40px)' : `${chatSize.width}px`,
             height: `${chatSize.height}px`,
             backgroundColor: 'white',
